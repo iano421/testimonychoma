@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Testimony Choma Zone | Order Online</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Poppins',sans-serif}
+body{background:#fff6ed;color:#222}
+header{background:linear-gradient(135deg,#d32f2f,#f57c00,#388e3c);color:#fff;text-align:center;padding:35px}
+nav{background:#111;display:flex;justify-content:center;gap:20px;padding:14px;position:sticky;top:0;z-index:999}
+nav a{color:#fff;text-decoration:none;font-weight:500}
+nav a:hover{color:#fbc02d}
+section{padding:60px 20px;max-width:1200px;margin:auto}
+h2{text-align:center;color:#d32f2f;margin-bottom:30px}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:25px}
+.card{background:#fff;border-radius:18px;box-shadow:0 8px 18px rgba(0,0,0,.15);padding:22px;text-align:center}
+button{background:#388e3c;color:#fff;border:none;padding:12px 18px;border-radius:30px;font-weight:600;cursor:pointer}
+button:hover{background:#2e7d32}
+#cart{background:#fff;border-radius:20px;padding:25px;box-shadow:0 6px 15px rgba(0,0,0,.15)}
+input,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid #ccc;margin:8px 0}
+.admin{background:#212121;color:#fff;border-radius:25px;padding:20px}
+.admin h3{color:#fbc02d;text-align:center}
+.review{background:#fff;border-radius:15px;padding:18px;box-shadow:0 4px 10px rgba(0,0,0,.1)}
+footer{background:#111;color:#aaa;text-align:center;padding:18px;margin-top:40px}
+.whatsapp{position:fixed;right:20px;bottom:20px;background:#25D366;color:#fff;padding:15px 22px;border-radius:40px;font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Testimony Choma Zone</h1>
+<p>Order • Pay • Enjoy Great Nyama Choma • <b>Great Testimony</b></p>
+</header>
+
+<nav>
+<a href="#menu">Menu</a>
+<a href="#cart">Cart</a>
+<a href="#reviews">Reviews</a>
+<a href="#" onclick="adminLogin()">Admin</a>
+</nav>
+
+<section id="menu">
+<h2>Menu</h2>
+<div class="menu" id="menuItems"></div>
+</section>
+
+<section id="cart">
+<h2>Your Cart</h2>
+<ul id="cartList"></ul>
+<h3>Total: KES <span id="total">0</span></h3>
+
+<h3>Manual M-Pesa Payment</h3>
+<div style="background:#f5f5f5;padding:15px;border-radius:15px;margin:15px 0">
+<p><b>Pay via M-Pesa</b></p>
+<p>Till Number: <b>8733438</b></p>
+<p>Business Name: <b>Testimony Choma Zone</b></p>
+<p>After payment, send confirmation on WhatsApp:</p>
+<p><b>+254718517821</b></p>
+</div>
+
+<p id="payStatus"></p>
+</section>
+
+<section id="reviews">
+<h2>Customer Reviews</h2>
+<div id="reviewList"></div>
+<textarea id="reviewText" placeholder="Write your review"></textarea>
+<button onclick="addReview()">Submit Review</button>
+</section>
+
+<section id="admin" class="admin" style="display:none">
+<h2>🔐 Admin Panel</h2>
+<h3>Add / Delete Menu Items</h3>
+<input id="itemName" placeholder="Item name">
+<input id="itemPrice" type="number" placeholder="Price">
+<button onclick="addItem()">Add Item</button>
+<hr style="margin:20px 0">
+<div id="adminMenu"></div>
+</section>
+
+<footer>
+<p>&copy; 2025 Testimony Choma Zone</p>
+<p>Follow us:</p>
+<p>
+Instagram • Facebook • TikTok<br>
+<b>Testimony Choma Zone, Maua</b>
+</p>
+</footer>
+
+<a class="whatsapp" href="https://wa.me/254718517821" target="_blank">💬 WhatsApp</a>
+
+<script>
+let menu = JSON.parse(localStorage.getItem('menu')) || [
+{name:'Goat Choma',price:700},
+{name:'Beef Choma',price:600},
+{name:'Chicken Choma',price:500}
+];
+let cart = [];
+let reviews = JSON.parse(localStorage.getItem('reviews')) || [];
+
+function renderMenu(){
+const m=document.getElementById('menuItems'); m.innerHTML='';
+menu.forEach((item,idx)=>{
+const d=document.createElement('div'); d.className='card';
+d.innerHTML=`<h3>${item.name}</h3><p>KES ${item.price}</p><button onclick="addCart(${idx})">Add to Cart</button>`;
+m.appendChild(d);
+});
+}
+
+function renderAdminMenu(){
+const a=document.getElementById('adminMenu'); a.innerHTML='';
+menu.forEach((item,idx)=>{
+const d=document.createElement('div'); d.style.margin='10px 0';
+d.innerHTML=`${item.name} - KES ${item.price} <button style='background:#c62828' onclick='deleteItem(${idx})'>Delete</button>`;
+a.appendChild(d);
+});
+}
+
+function addCart(idx){
+cart.push(menu[idx]); renderCart();
+}
+
+function renderCart(){
+const c=document.getElementById('cartList'); c.innerHTML=''; let t=0;
+cart.forEach(i=>{t+=i.price; const li=document.createElement('li'); li.textContent=i.name+' - KES '+i.price; c.appendChild(li);});
+document.getElementById('total').textContent=t;
+}
+
+function adminLogin(){
+const pass = prompt('Enter admin PIN');
+if(pass==='1234'){
+document.getElementById('admin').style.display='block';
+window.location='#admin';
+renderAdminMenu();
+} else {alert('Access denied');}
+}
+
+function addItem(){
+if(!itemName.value || !itemPrice.value){alert('Fill all fields'); return;}
+menu.push({name:itemName.value, price:Number(itemPrice.value)});
+localStorage.setItem('menu',JSON.stringify(menu));
+itemName.value=''; itemPrice.value='';
+renderMenu(); renderAdminMenu();
+}
+
+function deleteItem(idx){
+if(confirm('Delete this item?')){
+menu.splice(idx,1);
+localStorage.setItem('menu',JSON.stringify(menu));
+renderMenu(); renderAdminMenu();
+}
+}
+
+function renderReviews(){
+const r=document.getElementById('reviewList'); r.innerHTML='';
+reviews.forEach(x=>{const d=document.createElement('div'); d.className='review'; d.textContent=x; r.appendChild(d);});
+}
+
+function addReview(){
+reviews.push(reviewText.value);
+localStorage.setItem('reviews',JSON.stringify(reviews));
+reviewText.value=''; renderReviews();
+}
+
+renderMenu(); renderReviews();
+</script>
+</body>
+</html>
